@@ -19,8 +19,8 @@ class Task(models.Model):
     description = models.TextField()
     status = models.CharField(max_length=50)
     priority = models.CharField(max_length=50)
-    assignee_id = models.PositiveIntegerField(null=True, blank=True) # id wird außer der user liste genommen und die details in der respond angezeigt
-    reviewer_id = models.PositiveIntegerField(null=True, blank=True) # id wird außer der user liste genommen und die details in der respond angezeigt
+    assignee_id = models.PositiveIntegerField(null=True, blank=True) # id wird aus der user liste genommen und die details in der respond angezeigt
+    reviewer_id = models.PositiveIntegerField(null=True, blank=True) # id wird aus der user liste genommen und die details in der respond angezeigt
     due_date = models.DateField(null=True, blank=True)
     comments_count = models.PositiveIntegerField(default=0)
 

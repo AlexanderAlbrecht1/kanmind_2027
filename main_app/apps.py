@@ -1,5 +1,5 @@
 from django.apps import AppConfig
 
 
-class BoardsAppConfig(AppConfig):
-    name = 'boards_app'
+class MainAppConfig(AppConfig):
+    name = 'main_app'
