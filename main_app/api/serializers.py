@@ -10,6 +10,7 @@ class BoardSerializer(serializers.Serializer):
     tasks_to_do_count = serializers.IntegerField(default=0)
     tasks_high_prio_count = serializers.IntegerField(default=0)
     owner_id = serializers.IntegerField()
+    members = serializers.ListField(child=serializers.IntegerField(), default=list)
 
     def create(self, validated_data):
         return Board.objects.create(**validated_data)
@@ -21,5 +22,6 @@ class BoardSerializer(serializers.Serializer):
         instance.tasks_to_do_count = validated_data.get('tasks_to_do_count', instance.tasks_to_do_count)
         instance.tasks_high_prio_count = validated_data.get('tasks_high_prio_count', instance.tasks_high_prio_count)
         instance.owner_id = validated_data.get('owner_id', instance.owner_id)
+        instance.members = validated_data.get('members', instance.members)
         instance.save()
         return instance
