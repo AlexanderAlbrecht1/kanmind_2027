@@ -1,27 +1,43 @@
 from rest_framework import serializers
+from main_app.models import Board, Task
+from django.contrib.auth.models import User
 
-from main_app.models import Board
+# Hilfs-Serializer für die Benutzer (wandelt first_name wieder in fullname um)
+class UserSerializer(serializers.ModelSerializer):
+    fullname = serializers.CharField(source='first_name')
 
-class BoardSerializer(serializers.Serializer):
-    id = serializers.IntegerField(read_only=True)
-    title = serializers.CharField(max_length=100)
-    member_count = serializers.IntegerField(default=1)
-    ticket_count = serializers.IntegerField(default=0)
-    tasks_to_do_count = serializers.IntegerField(default=0)
-    tasks_high_prio_count = serializers.IntegerField(default=0)
-    owner_id = serializers.IntegerField()
-    members = serializers.ListField(child=serializers.IntegerField(), default=list)
+    class Meta:
+        model = User
+        fields = ['id', 'email', 'fullname']
 
-    def create(self, validated_data):
-        return Board.objects.create(**validated_data)
-    
-    def update(self, instance, validated_data):
-        instance.title = validated_data.get('title', instance.title)
-        instance.member_count = validated_data.get('member_count', instance.member_count)
-        instance.ticket_count = validated_data.get('ticket_count', instance.ticket_count)
-        instance.tasks_to_do_count = validated_data.get('tasks_to_do_count', instance.tasks_to_do_count)
-        instance.tasks_high_prio_count = validated_data.get('tasks_high_prio_count', instance.tasks_high_prio_count)
-        instance.owner_id = validated_data.get('owner_id', instance.owner_id)
-        instance.members = validated_data.get('members', instance.members)
-        instance.save()
-        return instance
+# Serializer für Tasks, der die Assignee- und Reviewer-IDs in Benutzer-Objekte auflöst
+class TaskSerializer(serializers.ModelSerializer):
+    assignee = serializers.SerializerMethodField()
+    reviewer = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Task
+        fields = ['id', 'title', 'description', 'status', 'priority', 
+                  'assignee', 'reviewer', 'due_date', 'comments_count']
+
+    def get_user_data(self, user_id):
+        if user_id:
+            try:
+                user = User.objects.get(id=user_id)
+                return UserSerializer(user).data
+            except User.DoesNotExist:
+                return None
+        return None
+
+    def get_assignee(self, obj):
+        return self.get_user_data(obj.assignee_id)
+
+    def get_reviewer(self, obj):
+        return self.get_user_data(obj.reviewer_id)
+
+# Serializer für die einfache Board-Liste (GET und POST /api/boards/)
+class BoardListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Board
+        fields = ['id', 'title', 'member_count', 'ticket_count', 
+                  'tasks_to_do_count', 'tasks_high_prio_count', 'owner_id']
