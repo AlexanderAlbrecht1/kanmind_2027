@@ -67,3 +67,22 @@ def login_view(request):
     else:
         return Response({"error": "Ungültige Anmeldedaten."}, status=401)
 
+@api_view(['GET'])
+def email_check_view(request):
+    if not request.user.is_authenticated:
+        return Response({"error": "Nicht autorisiert. Der Benutzer muss eingeloggt sein."}, status=401)
+
+    email = request.query_params.get('email')
+    if not email:
+        return Response({"error": "Ungültige Anfrage. E-Mail-Adresse fehlt."}, status=400)
+
+    try:
+        user = User.objects.get(email=email)
+        return Response({
+            "id": user.id,
+            "email": user.email,
+            "fullname": user.first_name
+        }, status=200)
+    except User.DoesNotExist:
+        return Response({"error": "Email nicht gefunden."}, status=404)
+
