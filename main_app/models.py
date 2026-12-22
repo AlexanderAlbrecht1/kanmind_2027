@@ -18,10 +18,20 @@ class Task(models.Model):
     description = models.TextField()
     status = models.CharField(max_length=50)
     priority = models.CharField(max_length=50)
-    assignee_id = models.PositiveIntegerField(null=True, blank=True) # id wird aus der user liste genommen und die details in der respond angezeigt
-    reviewer_id = models.PositiveIntegerField(null=True, blank=True) # id wird aus der user liste genommen und die details in der respond angezeigt
+    creator_id = models.PositiveIntegerField(null=True, blank=True)
+    assignee_id = models.PositiveIntegerField(null=True, blank=True) 
+    reviewer_id = models.PositiveIntegerField(null=True, blank=True) 
     due_date = models.DateField(null=True, blank=True)
     comments_count = models.PositiveIntegerField(default=0)
 
     def __str__(self):
         return self.title
+
+class Comment(models.Model):
+    task_id = models.PositiveIntegerField()
+    author_id = models.PositiveIntegerField()
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Comment by {self.author_id} on task {self.task_id}"
