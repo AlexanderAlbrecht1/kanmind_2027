@@ -10,7 +10,7 @@ class Board(models.Model):
     members = models.JSONField(default=list, blank=True)
 
     def __str__(self):
-        return self.name
+        return self.title
     
 class Task(models.Model):
     board = models.PositiveIntegerField()
@@ -24,4 +24,4 @@ class Task(models.Model):
     comments_count = models.PositiveIntegerField(default=0)
 
     def __str__(self):
-        return self.name
+        return self.title
