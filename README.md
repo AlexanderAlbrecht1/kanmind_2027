@@ -5,7 +5,9 @@ This is the backend for the Kanmind project, providing a REST API for boards, ta
 ## Project Structure
 - `core` (named `kanmind` in this repository as per initial setup): Contains core settings, WSGI, and URL routing.
 - `auth_app`: Handles user registration, login, and email checks.
-- `main_app`: Handles boards, tasks, and comments.
+- `board_app`: Handles boards and board members.
+- `task_app`: Handles tasks, assignments, and statuses.
+- `comment_app`: Handles task comments.
 
 ## Features
 - **Token Authentication:** Secure your requests using `Token <your_token>`.
