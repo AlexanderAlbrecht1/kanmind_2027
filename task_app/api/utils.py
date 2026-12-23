@@ -4,6 +4,20 @@ from board_app.models import Board
 
 
 def get_task_and_board_for_user(task_id, user):
+    """
+    Retrieves a task and its parent board by task ID, validating user access permission.
+
+    Args:
+        task_id: The ID of the requested task.
+        user: The requesting user object (request.user).
+
+    Returns:
+        tuple[Task, Board]: The task and board instances if the user is owner or member.
+
+    Raises:
+        NotFound: If the task or board does not exist (HTTP 404).
+        PermissionDenied: If the user is not a member of the board (HTTP 403).
+    """
     try:
         task = Task.objects.get(id=task_id)
         board = Board.objects.get(id=task.board)

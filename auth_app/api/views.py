@@ -1,14 +1,26 @@
 from django.contrib.auth import authenticate
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from django.db import IntegrityError
 
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def registration_view(request):
+    """
+    Registers a new user in the system.
+
+    Expected fields:
+    - fullname: Full name of the user.
+    - email: Email address (used as the username).
+    - password: Password string.
+    - repeated_password: Password confirmation.
+
+    Returns an authentication token and user data on success (HTTP 201).
+    """
     data = request.data
     fullname = data.get('fullname')
     email = data.get('email')
@@ -32,7 +44,7 @@ def registration_view(request):
             first_name=fullname
         )
         token, created = Token.objects.get_or_create(user=user)
-        
+
         return Response({
             "token": token.key,
             "fullname": user.first_name,
@@ -44,9 +56,15 @@ def registration_view(request):
     except Exception as e:
         return Response({"error": "Interner Serverfehler."}, status=500)
 
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def login_view(request):
+    """
+    Authenticates a user with email and password credentials.
+
+    Returns the authentication token and profile details on success (HTTP 200).
+    """
     data = request.data
     email = data.get('email')
     password = data.get('password')
@@ -67,11 +85,14 @@ def login_view(request):
     else:
         return Response({"error": "Ungültige Anmeldedaten."}, status=400)
 
-@api_view(['GET'])
-def email_check_view(request):
-    if not request.user.is_authenticated:
-        return Response({"error": "Nicht autorisiert. Der Benutzer muss eingeloggt sein."}, status=401)
 
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def email_check_view(request):
+    """
+    Checks if a user exists with the specified 'email' query parameter.
+    Requires authentication. Returns user ID, email, and fullname on success (HTTP 200).
+    """
     email = request.query_params.get('email')
     if not email:
         return Response({"error": "Ungültige Anfrage. E-Mail-Adresse fehlt."}, status=400)
@@ -85,4 +106,3 @@ def email_check_view(request):
         }, status=200)
     except User.DoesNotExist:
         return Response({"error": "Email nicht gefunden."}, status=404)
-

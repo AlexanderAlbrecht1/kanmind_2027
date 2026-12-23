@@ -12,6 +12,9 @@ from comment_app.models import Comment
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def assigned_tasks_view(request):
+    """
+    Returns all tasks where the authenticated user is designated as the assignee.
+    """
     tasks = Task.objects.filter(assignee_id=request.user.id)
     serializer = TaskSerializer(tasks, many=True)
     return Response(serializer.data, status=200)
@@ -20,6 +23,9 @@ def assigned_tasks_view(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def reviewing_tasks_view(request):
+    """
+    Returns all tasks where the authenticated user is designated as the reviewer.
+    """
     tasks = Task.objects.filter(reviewer_id=request.user.id)
     serializer = TaskSerializer(tasks, many=True)
     return Response(serializer.data, status=200)
@@ -28,6 +34,15 @@ def reviewing_tasks_view(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def tasks_view(request):
+    """
+    Creates a new task on a board.
+
+    Validates:
+    - Board existence and user membership.
+    - Valid status ('to-do', 'in-progress', 'review', 'done') and priority ('low', 'medium', 'high').
+    - Assignee and reviewer belonging to board members.
+    Updates board aggregate statistics upon successful creation.
+    """
     data = request.data
     board = get_board_for_user(data.get('board'), request.user)
 
@@ -57,6 +72,12 @@ def tasks_view(request):
 @api_view(['PATCH', 'DELETE'])
 @permission_classes([IsAuthenticated])
 def single_task_view(request, task_id):
+    """
+    PATCH: Updates task properties (status, priority, assignments, etc.).
+           Board ID cannot be modified. Updates board aggregate counters.
+    DELETE: Deletes the task along with all of its comments, updating board counters.
+            Restricted to the task creator or the board owner.
+    """
     task, board = get_task_and_board_for_user(task_id, request.user)
 
     if request.method == 'PATCH':

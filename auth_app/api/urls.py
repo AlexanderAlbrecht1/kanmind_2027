@@ -1,3 +1,9 @@
+"""
+URL routing for authentication and user management endpoints:
+- /api/registration/
+- /api/login/
+- /api/email-check/
+"""
 from django.urls import path
 from .views import registration_view, login_view, email_check_view
 

@@ -10,6 +10,10 @@ from task_app.api.serializers import TaskSerializer
 
 
 def update_board_counters(board_id):
+    """
+    Updates the aggregate task counters on a board (ticket count, to-do count,
+    and high-priority count) based on existing tasks in the database.
+    """
     try:
         board = Board.objects.get(id=board_id)
         tasks = Task.objects.filter(board=board.id)
@@ -24,6 +28,11 @@ def update_board_counters(board_id):
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
 def boards_view(request):
+    """
+    GET: Returns all boards where the authenticated user is either owner or member.
+    POST: Creates a new board with title and member IDs.
+          Validates that the member list contains integers only.
+    """
     if request.method == 'GET':
         user_id = request.user.id
         boards = [b for b in Board.objects.all() if b.owner_id == user_id or user_id in b.members]
@@ -57,6 +66,11 @@ def boards_view(request):
 @api_view(['GET', 'PATCH', 'DELETE'])
 @permission_classes([IsAuthenticated])
 def single_board_view(request, board_id):
+    """
+    GET: Returns detailed board data including serialized members and tasks.
+    PATCH: Updates title and/or members of the board (validates integer-only members).
+    DELETE: Deletes the board and all associated tasks (restricted to board owner).
+    """
     board = get_board_for_user(
         board_id,
         request.user,

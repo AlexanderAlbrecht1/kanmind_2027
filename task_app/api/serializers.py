@@ -4,6 +4,9 @@ from task_app.models import Task
 
 
 class UserSerializer(serializers.ModelSerializer):
+    """
+    Serializer for user profile details (ID, email, full name) nested within task representations.
+    """
     fullname = serializers.CharField(source='first_name')
 
     class Meta:
@@ -12,6 +15,10 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class TaskSerializer(serializers.ModelSerializer):
+    """
+    Serializer for tasks featuring nested representation for assignee and reviewer.
+    Accepts write-only assignee_id and reviewer_id while exposing read-only user objects.
+    """
     assignee = serializers.SerializerMethodField(read_only=True)
     reviewer = serializers.SerializerMethodField(read_only=True)
 
@@ -28,6 +35,9 @@ class TaskSerializer(serializers.ModelSerializer):
         }
 
     def get_user_data(self, user_id):
+        """
+        Helper method to retrieve and serialize user profile data by ID.
+        """
         if user_id:
             try:
                 user = User.objects.get(id=user_id)
@@ -37,7 +47,13 @@ class TaskSerializer(serializers.ModelSerializer):
         return None
 
     def get_assignee(self, obj):
+        """
+        Returns serialized profile data for the task's assignee.
+        """
         return self.get_user_data(obj.assignee_id)
 
     def get_reviewer(self, obj):
+        """
+        Returns serialized profile data for the task's reviewer.
+        """
         return self.get_user_data(obj.reviewer_id)

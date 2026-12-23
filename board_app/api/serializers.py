@@ -4,6 +4,9 @@ from board_app.models import Board
 
 
 class UserSerializer(serializers.ModelSerializer):
+    """
+    Serializer for basic user details (ID, email, and full name).
+    """
     fullname = serializers.CharField(source='first_name')
 
     class Meta:
@@ -12,6 +15,9 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class BoardListSerializer(serializers.ModelSerializer):
+    """
+    Serializer for listing and creating boards, including aggregate task metrics and owner ID.
+    """
     class Meta:
         model = Board
         fields = [

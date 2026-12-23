@@ -10,6 +10,12 @@ from task_app.api.utils import get_task_and_board_for_user
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
 def task_comments_view(request, task_id):
+    """
+    GET: Returns all comments for a task ordered chronologically.
+         Verifies that the requesting user is a member of the board.
+    POST: Creates a new comment for the task and increments the task's comments count.
+          Requires non-empty 'content'.
+    """
     task, board = get_task_and_board_for_user(task_id, request.user)
 
     if request.method == 'GET':
@@ -36,6 +42,10 @@ def task_comments_view(request, task_id):
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
 def single_task_comment_view(request, task_id, comment_id):
+    """
+    DELETE: Deletes a task comment and decrements the task's comments count.
+            Restricted to the author of the comment.
+    """
     try:
         task = Task.objects.get(id=task_id)
         comment = Comment.objects.get(id=comment_id, task_id=task_id)
