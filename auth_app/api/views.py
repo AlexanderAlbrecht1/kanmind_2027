@@ -65,7 +65,7 @@ def login_view(request):
             "user_id": user.id
         }, status=200)
     else:
-        return Response({"error": "Ungültige Anmeldedaten."}, status=401)
+        return Response({"error": "Ungültige Anmeldedaten."}, status=400)
 
 @api_view(['GET'])
 def email_check_view(request):
